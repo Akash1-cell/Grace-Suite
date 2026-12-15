@@ -72,7 +72,7 @@ export async function saveAdminRole(input: {
   name: string;
   description: string;
   perms: Partial<Record<Module, Level>>;
-}) {
+}): Promise<{ ok: true; role: Role } | { ok: false; error: string }> {
   await requireAdmin();
   const name = input.name.trim();
   const description = input.description.trim();
@@ -101,7 +101,7 @@ export async function saveAdminRole(input: {
   return { ok: true, role };
 }
 
-export async function deleteAdminRole(id: string) {
+export async function deleteAdminRole(id: string): Promise<{ ok: true } | { ok: false; error: string }> {
   await requireAdmin();
   const [roles, staff] = await Promise.all([moreStore.roles(), moreStore.staff()]);
   const role = roles.find((item) => item.id === id);
@@ -114,7 +114,9 @@ export async function deleteAdminRole(id: string) {
   return { ok: true };
 }
 
-export async function saveAdminStaff(input: Omit<Staff, 'lastActive' | 'owner'>) {
+export async function saveAdminStaff(input: Omit<Staff, 'lastActive' | 'owner' | 'id'> & { id?: string }): Promise<
+  { ok: true; member: Staff } | { ok: false; error: string }
+> {
   await requireAdmin();
   const name = input.name.trim();
   const email = input.email.trim().toLocaleLowerCase();
@@ -149,7 +151,7 @@ export async function saveAdminStaff(input: Omit<Staff, 'lastActive' | 'owner'>)
   return { ok: true, member };
 }
 
-export async function deleteAdminStaff(id: string) {
+export async function deleteAdminStaff(id: string): Promise<{ ok: true } | { ok: false; error: string }> {
   await requireAdmin();
   const staff = await moreStore.staff();
   const member = staff.find((item) => item.id === id);
@@ -161,7 +163,9 @@ export async function deleteAdminStaff(id: string) {
   return { ok: true };
 }
 
-export async function saveAdminReview(input: { id: string; reply: string; featured: boolean; status: 'new' | 'replied' | 'flagged' }) {
+export async function saveAdminReview(input: { id: string; reply: string; featured: boolean; status: 'new' | 'replied' | 'flagged' }): Promise<
+  { ok: true } | { ok: false; error: string }
+> {
   await requireAdmin();
   if (!['new', 'replied', 'flagged'].includes(input.status)) return { ok: false, error: 'Choose a valid review status.' };
   if (typeof input.reply !== 'string' || input.reply.length > 1000) return { ok: false, error: 'Replies must be 1,000 characters or fewer.' };
